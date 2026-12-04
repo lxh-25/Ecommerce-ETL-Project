@@ -1,29 +1,18 @@
-# 电商数据工业级 ETL 管道与业务分析系统
+# Ecommerce ETL Pipeline (电商数据自动化管道工程)
 
 ## 📌 项目简介
-本项目是一个基于 Python 的轻量级 ETL（Extract-Transform-Load）数据管道。模拟真实电商业务场景，针对近 10 万行包含空值、重复项、日期乱码及金额精度丢失的真实脏数据，实现自动化流式清洗，并最终落库至 MySQL，为上层 BI 报表和业务决策提供高质量的数据资产。
+基于 Python、Pandas 与 MySQL 构建的模块化 ETL（Extract-Transform-Load）数据管道。针对近 10 万行真实电商脏数据，实现流式分块处理、增量入库、以及基于 Pytest 框架的数据质量校验（DQC），具备高可用性与生产级排障能力。
 
-## 🛠️ 技术栈
-- **语言**：Python 3.12
-- **数据处理**：Pandas, Numpy
-- **数据库**：MySQL 8.0, SQLAlchemy (PyMySQL)
-- **工程化**：Logging (日志排障), Try-Except (异常捕获)
-- **工具**：Git, DBeaver
-
-## ⚙️ 核心架构与功能亮点
-1. **流式分块处理（防 OOM）**：针对大文件读取，采用 `chunksize=50000` 进行分块流式处理，有效解决单机内存溢出（OOM）问题，保障任务稳定性。
-2. **增量追加入库（防覆盖）**：采用 `if_exists='append'` 模式，避免每次跑批覆盖历史数据，实现真正的增量数据同步。
-3. **数据质量校验 DQC（测试思维）**：结合测试经验，在入库前配置强制断言（Assert）。拦截金额为负或数量异常的脏数据，触发异常熔断，防止污染下游数仓。
-4. **全链路日志监控**：引入 `Logging` 模块将执行过程落盘（`etl.log`），便于在生产环境中通过 Linux 命令快速定位报错根因。
-
-## 📊 业务分析成果 (基于复杂 SQL)
-清洗入库后的数据，直接支撑了以下业务分析（详见 `result/` 目录下的截图）：
-1. **整体营收大盘**：统计出平台历史总销售额达 **2.17 亿** 元。
-2. **核心大客户挖掘**：通过 `GROUP BY` 与 `SUM` 聚合，精准定位出消费额 Top 5 的高净值客户群。
-3. **用户画像洞察**：按性别维度统计购买力，发现女性消费总额（1.15 亿）略高于男性（1.02 亿），为精准营销提供数据支撑。
-
-## 🚀 如何运行
-1. 克隆仓库：`git clone https://github.com/lxh-25/Ecommerce-ETL-Project.git`
-2. 安装依赖：`pip install pandas sqlalchemy pymysql`
-3. 修改 `taobao_etl.py` 中的数据库连接地址与密码。
-4. 运行主程序：`python taobao_etl.py`
+## 📁 项目目录架构
+```text
+Ecommerce-ETL-Pipeline/
+├── config/                 # 配置隔离 (数据库信息、路径)
+├── src/                    # 核心业务代码
+│   ├── extract.py          # 数据抽取 (Chunksize流式读取)
+│   ├── transform.py        # 数据清洗 (格式转换与DQC断言拦截)
+│   ├── load.py             # 数据加载 (增量Append入库)
+│   └── pipeline.py         # 任务流编排与日志监控
+├── tests/                  # 自动化测试 (Pytest)
+│   └── test_dqc.py         # 数据质量校验测试用例
+├── main.py                 # 主程序入口
+└── requirements.txt        # 依赖清单
