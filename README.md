@@ -23,7 +23,7 @@
 3. **用户画像洞察**：按性别维度统计购买力，发现女性消费总额（1.15 亿）略高于男性（1.02 亿），为精准营销提供数据支撑。
 
 ## 🚀 如何运行
-1. 克隆仓库：`git clone https://github.com/你的用户名/Ecommerce-ETL-Project.git`
+1. 克隆仓库：`git clone https://github.com/lxh-25/Ecommerce-ETL-Project.git`
 2. 安装依赖：`pip install pandas sqlalchemy pymysql`
 3. 修改 `taobao_etl.py` 中的数据库连接地址与密码。
 4. 运行主程序：`python taobao_etl.py`
